@@ -68,3 +68,21 @@ else {
     Write-Error "android\app\build.gradle(.kts) bulunamadı. Önce 'flutter create --org com.berkay --project-name gunluk --platforms android .' çalıştır."
     exit 1
 }
+
+# 4) Eski eklentileri compileSdk 36 ile derle (AAR metadata hatasi icin)
+$R = "android/build.gradle.kts"
+if ((Test-Path $R) -and -not (Select-String -Path $R -Pattern 'gunluk-compileSdk' -Quiet)) {
+    $head = @"
+// gunluk-compileSdk: eski eklentileri yeni Android API'siyle derle
+subprojects {
+    afterEvaluate {
+        (extensions.findByName("android") as? com.android.build.gradle.BaseExtension)
+            ?.compileSdkVersion(36)
+    }
+}
+
+"@
+    $body = Get-Content $R -Raw
+    Set-Content -Path $R -Value ($head + $body) -Encoding UTF8
+    Write-Host "Tamam: $R guncellendi."
+}

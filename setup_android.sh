@@ -67,3 +67,20 @@ else
   echo "  flutter create --org com.berkay --project-name gunluk --platforms android ." >&2
   exit 1
 fi
+
+# 4) Eski eklentileri compileSdk 36 ile derle (AAR metadata hatası için)
+R="android/build.gradle.kts"
+if [ -f "$R" ] && ! grep -q 'gunluk-compileSdk' "$R"; then
+  cat > "$R.tmp" <<'KTS'
+// gunluk-compileSdk: eski eklentileri yeni Android API'siyle derle
+subprojects {
+    afterEvaluate {
+        (extensions.findByName("android") as? com.android.build.gradle.BaseExtension)
+            ?.compileSdkVersion(36)
+    }
+}
+
+KTS
+  cat "$R" >> "$R.tmp" && mv "$R.tmp" "$R"
+  echo "Tamam: $R güncellendi."
+fi
